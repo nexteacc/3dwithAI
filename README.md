@@ -1,34 +1,60 @@
-# Disco 镜球开关
+# Disco Ball Switch
 
-![开关的日光和舞厅状态](preview.jpg)
+Drag the mirror ball to the right to turn daylight into a disco. Colored reflections sweep across the wall as the music comes into focus. Reverse direction halfway and the track stays on beat while the lights catch up.
 
-用支持 WebGL 2 的浏览器打开下载后的 `index.html` 即可体验。Three.js、着色器、配乐和音效都已内嵌，可以离线使用，也可将这一份文件放到静态站点根目录。
+**[Try the live demo](https://nexteacc.github.io/3dwithAI/)**
 
-点击、触摸、左右拖动都可以控制开关。按 Tab 选中后，空格或回车切换，左右方向键或 Home、End 直接选择一端。操作系统开启减少动态效果时，开关保留拖动，停用持续旋转。
+[![The switch in daylight on the left and under pink and blue disco lights on the right](preview.jpg)](https://nexteacc.github.io/3dwithAI/)
 
-## 修改与构建
+## Controls
 
-使用 Node.js 22，在仓库根目录执行以下命令，重新生成 `index.html`。
+- **Mouse or touch** — Click or tap to toggle. Drag the ball in either direction to control the transition.
+- **Keyboard** — Press Tab to focus the switch, then Space or Enter to toggle. Left Arrow or Home turns it off. Right Arrow or End turns it on.
+- **Reduced motion** — Enable reduced motion in your system settings to stop continuous rotation. You can still drag the ball.
+
+## Run offline
+
+Download [index.html](https://github.com/nexteacc/3dwithAI/raw/refs/heads/main/index.html) and open it in a browser that supports WebGL 2. The file includes Three.js, the shaders, the music, and both sound effects. You can also serve it from the root of any static website.
+
+## Build from source
+
+With Node.js 22 installed, run these commands from the repository root to rebuild `index.html`.
 
 ```sh
 npm install
 npm run build
 ```
 
-- page.html 包含页面结构、无障碍开关和样式。
-- main.js 管理交互、位置、旋转角和光照过渡。开关行程用 0 到 1 表示，暗化按 smoothstep(0.32, 0.88, position) 的目标值跟随，时间常数为 7/60 秒。
-- common.glsl 定义球面网格、坐标变换和三组灯光方向。坐标长度以球半径为 1，向右、向下为正。
-- wall.glsl 绘制墙面、内凹轨道、接触阴影和投影。
-- ball.glsl 从可见球面重建每个镜片的朝向，近似环境反射并绘制高光。
-- reflect.vert.glsl 根据镜片法线求反射方向和墙面交点，利用相邻方向估计光斑变形。reflect.frag.glsl 计算边缘和柔光。
-- build.mjs 将着色器和本地 Three.js 模块打包进 HTML。
+The `main` branch contains the source and the standalone build. GitHub Pages serves the copy of `index.html` on the `gh-pages` branch.
 
-## 内槽和声音
+## How it works
 
-上侧槽壁和弧形端面分别接收镜片投影。投影按照各面方向压缩、倾斜，以 innerWall 控制在凹槽阴影内。这是实时近似，未进行完整场景光线追踪。
+### Motion and lighting
 
-audio.js 在首次操作时开启 Web Audio，拖动时平滑改变低通滤波器和音量。中途反向保持同一个播放源，关到底后淡出并释放。页面隐藏时暂停音频。
+The ball travels from 0 to 1 along the track. The target darkness follows `smoothstep(0.32, 0.88, position)`. An exponential filter with a time constant of about 117 ms lets the lighting trail the ball. Drag through the midpoint from opposite directions to see the difference.
 
-Afterglow.wav 为 Sound 生成的原创纯器乐，剪成约 16 秒的循环。sweep.wav 与 latch.wav 是用 Sound 单独生成的原创滑动声和落位轻响，分段后调整了响度和包络。构建会把三个文件都内嵌在 HTML 中，无需外部网络或原视频。
+### Mirror tiles and reflections
 
-Three.js 授权见 THREE-LICENSE.txt。
+Each tile has its own surface normal. The vertex shader uses that normal to project a reflected ray onto the wall. Nearby rays determine how the patch of light stretches and tilts. The upper wall and curved ends of the recess receive separate projections, which the `innerWall` mask confines to the shaded surfaces. This approximates the reflections in real time without tracing the entire scene.
+
+### Sound
+
+The first interaction activates Web Audio. As you drag, the switch adjusts the volume and the cutoff frequency of a low-pass filter. Reversing direction keeps the same loop playing. Closing the switch fades out the music and releases the playback source. Hiding the page pauses audio.
+
+Sound generated the original instrumental track and both effects. [Afterglow.wav](Afterglow.wav) is edited into a 16-second loop. [sweep.wav](sweep.wav) and [latch.wav](latch.wav) are trimmed and mixed for the sliding motion and the closing click.
+
+## Source files
+
+| File | Purpose |
+| --- | --- |
+| [page.html](page.html) | Page layout, styles, and accessible switch control |
+| [main.js](main.js) | Pointer and keyboard input, ball rotation, and lighting transitions |
+| [common.glsl](common.glsl) | Mirror grid, coordinate transforms, and three light directions. One unit equals the ball radius. Positive axes point right and down. |
+| [wall.glsl](wall.glsl) | Wall texture, recessed track, contact shadow, and cast shadow |
+| [ball.glsl](ball.glsl) | Tile orientation, environment reflections, and highlights |
+| [reflect.vert.glsl](reflect.vert.glsl) | Projection and distortion of reflected light |
+| [reflect.frag.glsl](reflect.frag.glsl) | Soft edges, glow, and surface masks |
+| [audio.js](audio.js) | Audio playback, filtering, and fades |
+| [build.mjs](build.mjs) | Bundling Three.js, shaders, and audio into a single HTML file |
+
+See the [Three.js license](THREE-LICENSE.txt) for third-party licensing details.
