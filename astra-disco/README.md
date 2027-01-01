@@ -41,7 +41,7 @@ Each tile has its own surface normal. The vertex shader uses that normal to proj
 
 ### Sound
 
-The first interaction activates Web Audio. As you drag, the switch adjusts the volume and the cutoff frequency of a low-pass filter. Reversing direction keeps the same loop playing. Closing the switch fades out the music and releases the playback source. Hiding the page pauses audio.
+The first interaction activates Web Audio. The sweep follows the ball in stereo and reverses when you slide back. A brief echo adds depth. The bass stays in the original stereo mix while a filtered layer above 1.6 kHz follows the slide and fades away at either end. Closing the switch fades out the music and keeps the loop alive for 460 ms so a quick reversal stays on beat. Hiding the page pauses audio.
 
 Sound generated the original instrumental track and both effects. [Afterglow.wav](Afterglow.wav) is edited into a 16-second loop. [sweep.wav](sweep.wav) and [latch.wav](latch.wav) are trimmed and mixed for the sliding motion and the closing click.
 
@@ -59,6 +59,7 @@ Sound generated the original instrumental track and both effects. [Afterglow.wav
 | [reflect.vert.glsl](reflect.vert.glsl) | Projection and distortion of reflected light |
 | [reflect.frag.glsl](reflect.frag.glsl) | Soft edges, glow, and surface masks |
 | [audio.js](audio.js) | Audio playback, filtering, and fades |
+| [space.js](space.js) | Stereo movement, directional sweeps and room echo |
 | [build.mjs](build.mjs) | Bundling Three.js, shaders, and audio into a single HTML file |
 
 See the [Three.js license](THREE-LICENSE.txt) for third-party licensing details.
