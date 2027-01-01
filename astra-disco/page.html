@@ -17,29 +17,58 @@ button{position:fixed;cursor:pointer;-webkit-tap-highlight-color:transparent;col
 #lang{top:max(12px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));height:44px;display:flex;align-items:center;font:600 13px system-ui;gap:4px}
 #lang span{padding:6px 10px;border-radius:18px;opacity:.72}
 :root:lang(en) #lang span:last-child,:root:lang(zh) #lang span:first-child{background:#ffffff69;box-shadow:0 1px 4px #27182819;opacity:1}
-header{position:fixed;top:23%;left:50%;transform:translate(-50%,-50%);text-align:center;width:100%;pointer-events:none}
-h1{margin:0 0 1.3vh;letter-spacing:.19em;font-size:min(5vw,2.7vh,26px);font-weight:550}
-:lang(en) h1{font:italic min(6.5vw,3.5vh,34px) Georgia,serif;letter-spacing:0}
-:lang(en) h1.long{font-size:min(4.8vw,3.1vh,30px)}
-.year{position:relative;width:fit-content;margin:auto;font:bold min(27vw,14vh) / .92 'Times New Roman',serif;letter-spacing:-.045em}
-.year span{display:block;padding:0 .05em .06em 0;color:transparent;background:linear-gradient(168deg,#867e73 2%,white 25%,#48433e 44%,#aaa398 54%,#fffdf5 68%,#736f66 88%);background-clip:text;-webkit-background-clip:text;-webkit-text-stroke:.007em #625c53;filter:drop-shadow(0 .027em .006em #847e75) drop-shadow(0 .048em .035em #21160544)}
-.year:before,.year:after{content:"✦";position:absolute;font:normal .26em Georgia;top:39%;left:-.86em;animation:glint 3s ease-in-out infinite}
-.year:after{left:auto;right:-.61em;top:31%;animation-delay:-1.5s}
-.night body{color:#fff8fc;text-shadow:0 1px 8px #16092d}
-.night .year span{background-image:linear-gradient(168deg,#d3abff,#fff 25%,#98cfff 44%,#fff 55%,#ffb5dc 74%,#fff);text-shadow:none;-webkit-text-stroke-color:#fff9;filter:drop-shadow(0 3px 2px #47296b)}
+
+body{font-family:"PingFang SC",system-ui,sans-serif;color:#544e46}
+header,footer{position:fixed;left:50%;transform:translate(-50%,-50%);text-align:center}
+header{top:max(14%,calc(26.5% - min(19.1vw,13vh)));width:94%;pointer-events:none}
+h1{margin:0;font-size:min(4.45vw,3.02vh);letter-spacing:.18em;font-weight:500;line-height:1.6;white-space:nowrap}
+:lang(en) h1{font:italic min(4.75vw,3.2vh)/1.6 Georgia,serif;letter-spacing:0}
+:lang(en) h1 span,:lang(en) h1::before{padding:0}
+footer{top:80%}
+#audio{position:static;padding:0}
+#audio{width:52px;height:48px;margin-top:0;display:inline-flex;justify-content:center;align-items:center;border-radius:50%}
+#audio i{width:2px;margin:0 2px;height:8px;border-radius:3px;background:currentColor}
+#audio i:nth-child(even){height:14px;animation-delay:-.2s}#audio i:nth-child(3){height:21px;animation-delay:-.4s}
+.on #audio i{animation:beat .5s ease-in-out infinite alternate}
+#audio[aria-pressed=false] i{height:3px;animation:none}
+@keyframes beat{to{transform:scaleY(.28)}}
+h1{position:relative;height:1.6em;overflow:hidden}
+h1 span,h1::before{display:block;text-indent:0;padding-left:.18em}
+h1[data-old]::before{content:attr(data-old);position:absolute;inset:0;animation:leave .42s cubic-bezier(.3,0,.2,1) forwards}
+h1[data-old] span{animation:enter .42s cubic-bezier(.3,0,.2,1)}
+@keyframes leave{to{transform:translateY(-100%)}}
+@keyframes enter{from{transform:translateY(100%)}}
+@media(prefers-reduced-motion:reduce){h1::before{display:none}*{animation:none!important;transition:none!important}}
+
+#twinkles{display:none;pointer-events:none;position:absolute;left:50%;top:26.5%;width:100%;max-width:67.94vh;transform:translate(-50%,-50%);overflow:visible;fill:currentColor}
+.metal #twinkles{display:block}
+.twinkle use{animation:twinkle 4.4s ease-in-out infinite;transform-origin:0 0}
+.twinkle:nth-child(2) use{animation-delay:-2.2s}
+.twinkle:nth-child(3) use{animation-delay:-1.8s}
+@keyframes twinkle{0%,42%,100%{opacity:.87;transform:scale(.91)}22%{opacity:1;transform:scale(1.13)}}
+.on #twinkles{filter:drop-shadow(0 0 5px #ffd5ff99)}
+@media(max-aspect-ratio:1/2){footer{top:78%}}
+
+.night body{color:#fff8fc;text-shadow:0 2px 8px #100920,0 0 16px #120d25}
 .night #lang span{background-color:#170d3744}
-.lit h1{animation:appear .5s both}
-@keyframes glint{50%{transform:scale(.7);opacity:.6}}
-@keyframes appear{from{opacity:0;transform:translateY(6px)}}
-@media(max-height:480px){header{top:19%}#lang{right:4px;top:2px}h1{font-size:3.5vh}}
-@media(prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important}}
+@media(min-aspect-ratio:13/20){header{top:14%}footer{top:84%}}
+@media(min-aspect-ratio:4/5){header{top:10%}#twinkles{top:22%}}
+@media(max-height:480px){#lang{right:4px;top:2px}}
 </style>
 </head>
 <body>
 <canvas aria-hidden="true"></canvas>
 <button id="lang"><span lang="zh">中</span><span lang="en">EN</span></button>
-<header><h1 id="message" aria-live="polite"></h1><div class="year"><span>2027</span></div></header>
+<header><h1 aria-live="polite"><span id="message"></span></h1></header>
+<svg id="twinkles" viewBox="0 0 445 112" aria-hidden="true">
+ <defs><path id="star" d="M0 -15Q1 -1 11 0Q1 1 0 15Q-1 1 -11 0Q-1 -1 0 -15"/></defs>
+ <g class="twinkle" transform="translate(59 57)"><use href="#star"/></g>
+ <g class="twinkle" transform="translate(369 50) scale(.91)"><use href="#star"/></g>
+ <g class="twinkle" transform="translate(356 65) scale(.44)"><use href="#star"/></g>
+</svg>
 <button type="button" role="switch" id="switch" aria-checked="false"></button>
+<footer>
+<button id="audio" aria-label="开启或关闭声音" aria-pressed="true"><i></i><i></i><i></i><i></i><i></i></button></footer>
 <div id="notice" hidden></div>
 <script>/* bundle */</script>
 </body></html>

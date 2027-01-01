@@ -21,14 +21,21 @@ export function greetings(){
     if(saved) en = saved === 'en'
   } catch {}
   let current = -1, last = -1, bag = []
-  function render(){
+  const title=text.parentElement
+  let nextAt=0
+  text.onanimationend=()=>delete title.dataset.old
+  function render(roll=false){
+    delete title.dataset.old
+    if(roll)title.dataset.old=text.textContent
+    nextAt=performance.now()+4000
+    document.querySelector('#audio').setAttribute('aria-label',en?'Toggle sound':'开启或关闭声音')
     root.lang = en ? 'en' : 'zh-CN'
     document.title = 'Astra Disco · 2027'
     lang.setAttribute('aria-label', en ? '切换到中文' : 'Switch to English')
-    document.querySelector('#switch').setAttribute('aria-label', en ? 'Disco lights and music' : '迪斯科灯光和音乐')
+    document.querySelector('#switch').setAttribute('aria-label', en ? 'Switch from 2026 to 2027' : '从 2026 切换到 2027')
     document.querySelector('#notice').textContent = en ? 'Enable WebGL 2 and reload to play.' : '请开启浏览器的 WebGL 2 硬件加速后刷新页面。'
     text.textContent = current < 0 ? (en ? 'Ring in' : '请开启你的') : wishes[current][Number(en)]
-    text.classList.toggle('long',en && current >= 0 && text.textContent.length > 28)
+
   }
   render()
   lang.onclick = e => {
@@ -36,10 +43,14 @@ export function greetings(){
     try { localStorage.setItem('disco-language',en?'en':'zh') } catch {}
     render()
   }
-  return (on,pos,dark) => {
-    const active = on && (pos>.973 || current>=0)
-    root.classList.toggle('night',dark)
-    if(active === (current >= 0)) return
+  document.addEventListener('visibilitychange',()=>{nextAt=performance.now()+4000})
+  return (active,settled,dark,now,reduced) => {
+    if(dark!==root.classList.contains('night')){
+      root.classList.toggle('night',dark)
+      document.body.classList.toggle('on',dark)
+    }
+    if(!settled){nextAt=now+4000;return}
+    if(active===(current>=0)&&(!active||reduced||now<nextAt))return
     if(active){
       if(!bag.length){
         bag = wishes.map((_,i)=>i)
@@ -52,7 +63,6 @@ export function greetings(){
       }
       current = last = bag.shift()
     }else current = -1
-    render()
-    root.classList.toggle('lit',active)
+    render(!reduced)
   }
 }

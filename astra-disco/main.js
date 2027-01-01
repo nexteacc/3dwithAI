@@ -1,3 +1,4 @@
+import {addYears} from './years.js';
 import {greetings} from './greetings.js';
 import {makeSound} from './audio.js';
 import * as T from 'three';
@@ -12,7 +13,7 @@ const greet=greetings();
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 const context=canvas.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'low-power'});
 if(!context){
-  button.hidden=true;document.querySelector('#notice').hidden=false;
+  button.hidden=true;document.querySelector('footer').hidden=true;document.querySelector('#notice').hidden=false;
 }else start();
 
 function grain(){
@@ -38,10 +39,11 @@ function grain(){
 }
 function start(){
  const sound=makeSound();
+ document.body.classList.add('metal');
  const renderer=new T.WebGLRenderer({canvas,context,alpha:false,antialias:false});
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,0,2);
  const u={};
- for(const [k,value] of Object.entries({resolution:new T.Vector2(),radius:0,shift:-1.39,darkness:0,phase:.014,roll:.045,tilt:.036,paper:grain()}))u[k]={value};
+ for(const [k,value] of Object.entries({clockTime:0,arrival:10,pulse:0,resolution:new T.Vector2(),radius:0,shift:-1.39,darkness:0,phase:.014,roll:.045,tilt:.036,paper:grain()}))u[k]={value};
  const vertex='void main(){gl_Position=vec4(position.xy,0.,1.);}';
  const plane=new T.PlaneGeometry(2,2);
  function add(geometry,vs,fs,order,blend){
@@ -64,17 +66,19 @@ function start(){
  flashes.instanceCount=cells.length/3;
  add(flashes,common+reflectVert,common+reflectFrag,1,T.AdditiveBlending);
  add(plane,vertex,common+sphere,2,T.NormalBlending);
+ const resizeYears=addYears(scene,plane,u);
+ let landed=-1,idleTimer;
  let pos=0,on=false,drag=null,slide=null,raf=0,prev=0,spin=0,speed=0,rad=0;
  const clamp=t=>Math.max(0,Math.min(t,1));
  const smooth=t=>clamp(t)**2*(3-2*clamp(t));
- function request(){if(!raf&&!document.hidden)raf=requestAnimationFrame(frame)}
+ function request(){clearTimeout(idleTimer);if(!raf&&!document.hidden)raf=requestAnimationFrame(frame)}
  function resize(){
    const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);
-   rad=Math.min(h*.139,w*(.1285+.042*clamp((1.34-w/h)/.79)));
+   rad=Math.min(h*.137,w*.156);
    const dpr=Math.min(devicePixelRatio,2,Math.sqrt(3400000/(w*h)));
    renderer.setSize(Math.max(1,Math.round(w*dpr)),Math.max(1,Math.round(h*dpr)),false);
    renderer.getDrawingBufferSize(u.resolution.value);
-   u.radius.value=rad*dpr;
+   u.radius.value=rad*dpr;resizeYears();
    button.style.width=rad*4.98+'px'; button.style.height=rad*2.20+'px'; request();
  }
  function frame(now){
@@ -97,10 +101,16 @@ function start(){
   u.phase.value=.028-1.72*pos+spin;
   u.roll.value=.042+.237*Math.sin(pos*4.87)-.105*Math.sin(spin*2.1)+.116*dark;
   u.tilt.value=-.292-.084*Math.sin(pos*4.7+spin*.8);
-  greet(on,pos,dark>.52);
+  const settled=!slide&&!drag;
+  if(settled&&on!==(landed>=0))landed=on?now:-1;
+  greet(landed>=0,settled,dark>.52,now,motion.matches);
+  u.clockTime.value=motion.matches?0:now*.001;
+  u.arrival.value=motion.matches||landed<0?10:(now-landed)*.001;
+  u.pulse.value=motion.matches?0:sound.pulse();
   sound.sync(pos,dark);
   renderer.render(scene,camera);
   if(slide||dark!==target||(!motion.matches&&speed>0))request();
+  else if(!motion.matches&&!document.hidden)idleTimer=setTimeout(request,60);
  }
  function set(next){
   sound.unlock();

@@ -5,12 +5,13 @@ import latch from './latch.wav';
 // A single running loop survives a change of direction. Only a completed
 // close resets the start position. No network or playback before input.
 export function makeSound(){
+ let muted=false,beatStart=0;
  let ctx,filter,volume,loop,clip,click,decoding,brush,moving;
  let lastLevel=-1,lastTone=-1;
  let p=0,light=0,armed=false,stopTimer=null,lastTick=-1,failed=false;
  const curve=x=>{const t=Math.min(1,Math.max(0,x));return t*t*(3-2*t)};
  function unlock(){
-  if(failed)return;
+  if(failed||muted)return;
   try{
    if(!ctx){
     ctx=new AudioContext({latencyHint:'interactive'});
@@ -56,7 +57,7 @@ export function makeSound(){
  }
  function sync(position,darkness){
   p=position;light=darkness;
-  if(!clip||failed||document.hidden)return;
+  if(!clip||muted||failed||document.hidden)return;
   const now=ctx.currentTime;
   if(p>.41)armed=true;
   if(p>.065){
@@ -66,6 +67,7 @@ export function makeSound(){
     loop=ctx.createBufferSource();loop.buffer=clip;loop.loop=true;
     loop.connect(filter);
     // Wind up under a low-pass filter, then land on the first downbeat.
+    beatStart=now+(p>.62?0:.188);
     loop.start(now,p>.62?0:clip.duration-.188);
    }
   }
@@ -90,7 +92,14 @@ export function makeSound(){
  document.addEventListener('visibilitychange',()=>{
   if(!ctx)return;
   if(document.hidden)ctx.suspend().catch(()=>{});
-  else {ctx.resume().catch(()=>{});sync(p,light)}
+  else if(!muted){ctx.resume().catch(()=>{});sync(p,light)}
  });
- return {unlock,sync};
+ const toggle=document.querySelector('#audio');
+ toggle.onclick=()=>{
+  muted=!muted;
+  toggle.setAttribute('aria-pressed',String(!muted));
+  if(muted)ctx?.suspend().catch(()=>{});
+  else {unlock();sync(p,light)}
+ };
+ return {unlock,sync,pulse:()=>loop&&!muted?Math.exp(-9*(Math.max(0,ctx.currentTime-beatStart)%.5)):0};
 }

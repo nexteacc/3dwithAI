@@ -6,13 +6,13 @@ Drag the mirror ball to the right to turn daylight into a disco. Colored reflect
 
 [![The switch in daylight on the left and under pink and blue disco lights on the right](preview.jpg)](https://nexteacc.github.io/3dwithAI/astra-disco/)
 
-Use **中** or **EN** to switch languages without changing the current wish. Your browser remembers your preference. Each round contains ten different New Year wishes.
+Use **中** or **EN** to switch languages without changing the current wish. Your browser remembers your preference. Leave the switch on to scroll through ten New Year wishes, one every four seconds. Hold the switch to pause or use the waveform button to mute the sound.
 
 ## Controls
 
 - **Mouse or touch** — Click or tap to toggle. Drag the ball in either direction to control the transition.
 - **Keyboard** — Press Tab to focus the switch, then Space or Enter to toggle. Left Arrow or Home turns it off. Right Arrow or End turns it on.
-- **Reduced motion** — Enable reduced motion in your system settings to stop continuous rotation. You can still drag the ball.
+- **Reduced motion** — Enable reduced motion in your system settings to stop continuous rotation and automatic wish changes. You can still drag the ball.
 
 ## Run offline
 
@@ -51,6 +51,7 @@ Sound generated the original instrumental track and both effects. [Afterglow.wav
 | --- | --- |
 | [page.html](page.html) | Page layout, styles, and accessible switch control |
 | [greetings.js](greetings.js) | English and Chinese wishes, shuffle order and language preference |
+| [years.js](years.js), [numerals.js](numerals.js), [metal.glsl](metal.glsl) | Custom number outlines, beveled metallic lettering and animated year labels |
 | [main.js](main.js) | Pointer and keyboard input, ball rotation, and lighting transitions |
 | [common.glsl](common.glsl) | Mirror grid, coordinate transforms, and three light directions. One unit equals the ball radius. Positive axes point right and down. |
 | [wall.glsl](wall.glsl) | Wall texture, recessed track, contact shadow, and cast shadow |
