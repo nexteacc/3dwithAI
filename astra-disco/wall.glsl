@@ -35,5 +35,9 @@ void main(){
  night+=vec3(.045,.031,.064)*face*rim;
  night*=1.-.55*contact-.19*shadow;
  night+=vec3(.054,.006,.027)*blob((q+vec2(.92,.2))*1.1)+vec3(.0,.017,.059)*blob((q-vec2(.95,.35))*1.3);
- gl_FragColor=vec4(mix(light,night,darkness),1.);
+ vec3 surface=mix(light,night,darkness);
+ // Keep the contact patch under the sphere as the long daytime shadow fades.
+ float occlusion=1.-smoothstep(.94,1.28,length(q-vec2(.025,.066)));
+ surface*=1.-.30*occlusion*smoothstep(.25,.88,q.y)*4.*darkness*(1.-darkness);
+ gl_FragColor=vec4(surface,1.);
 }

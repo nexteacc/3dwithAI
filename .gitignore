@@ -3,3 +3,13 @@ node_modules/
 *.log
 .env*
 site/
+
+# Local-only Xiaohongshu builds, publishing materials and scratch files
+*小红书*/
+[xX][hH][sS]*/
+[xX]iao[hH]ong[sS]hu*/
+发布素材/
+*本地版.zip
+发布素材.zip
+/outputs/
+/work/
