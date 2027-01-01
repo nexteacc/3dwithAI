@@ -1,60 +1,33 @@
-# Disco Ball Switch
+# 3DwithAI
 
-Drag the mirror ball to the right to turn daylight into a disco. Colored reflections sweep across the wall as the music comes into focus. Reverse direction halfway and the track stays on beat while the lights catch up.
+A collection of interactive 3D experiments for the browser. [Open the collection](https://nexteacc.github.io/3dwithAI/) and use the top-left menu to explore.
 
-**[Try the live demo](https://nexteacc.github.io/3dwithAI/)**
+## Disco Ball Switch
 
-[![The switch in daylight on the left and under pink and blue disco lights on the right](preview.jpg)](https://nexteacc.github.io/3dwithAI/)
+[![Disco Ball Switch in daylight and after dark](disco/preview.jpg)](https://nexteacc.github.io/3dwithAI/disco/)
 
-## Controls
+[Play Disco Ball Switch](https://nexteacc.github.io/3dwithAI/disco/) · [Source and build instructions](disco/)
 
-- **Mouse or touch** — Click or tap to toggle. Drag the ball in either direction to control the transition.
-- **Keyboard** — Press Tab to focus the switch, then Space or Enter to toggle. Left Arrow or Home turns it off. Right Arrow or End turns it on.
-- **Reduced motion** — Enable reduced motion in your system settings to stop continuous rotation. You can still drag the ball.
+Slide into 2027 with a spinning mirror ball, original music and ten New Year wishes in English and Chinese.
 
-## Run offline
+## Manage the collection
 
-Download [index.html](https://github.com/nexteacc/3dwithAI/raw/refs/heads/main/index.html) and open it in a browser that supports WebGL 2. The file includes Three.js, the shaders, the music, and both sound effects. You can also serve it from the root of any static website.
+Each project lives in its own folder on main. Standalone HTML builds are checked in so each project can be downloaded or published independently.
 
-## Build from source
-
-With Node.js 22 installed, run these commands from the repository root to rebuild `index.html`.
+1. Give the project a stable lowercase slug, such as `orbit`. Put its standalone build at `orbit/index.html` and keep its source alongside it. Inline any required assets.
+2. Append `{"slug":"orbit","name":"Orbit"}` to [projects.json](projects.json). The first entry plays on the homepage. Keep existing slugs stable so shared links keep working.
+3. Run `node site.mjs` with Node.js 22 and preview with `python3 -m http.server 8080 --directory site`. Check the homepage menu and the direct project link.
+4. Commit the source and standalone builds to main. GitHub Pages serves the gh-pages branch. To publish from a clean checkout, run the following commands. Create the worktree only once.
 
 ```sh
-npm install
-npm run build
+git worktree add ../published gh-pages
+git -C ../published pull --ff-only origin gh-pages
+node site.mjs
+cp -R site/. ../published/
+(cd ../published && git add .nojekyll index.html */index.html)
+git -C ../published diff --cached --stat
+git -C ../published commit -m "Publish project collection"
+git -C ../published push origin gh-pages
 ```
 
-The `main` branch contains the source and the standalone build. GitHub Pages serves the copy of `index.html` on the `gh-pages` branch.
-
-## How it works
-
-### Motion and lighting
-
-The ball travels from 0 to 1 along the track. The target darkness follows `smoothstep(0.32, 0.88, position)`. An exponential filter with a time constant of about 117 ms lets the lighting trail the ball. Drag through the midpoint from opposite directions to see the difference.
-
-### Mirror tiles and reflections
-
-Each tile has its own surface normal. The vertex shader uses that normal to project a reflected ray onto the wall. Nearby rays determine how the patch of light stretches and tilts. The upper wall and curved ends of the recess receive separate projections, which the `innerWall` mask confines to the shaded surfaces. This approximates the reflections in real time without tracing the entire scene.
-
-### Sound
-
-The first interaction activates Web Audio. As you drag, the switch adjusts the volume and the cutoff frequency of a low-pass filter. Reversing direction keeps the same loop playing. Closing the switch fades out the music and releases the playback source. Hiding the page pauses audio.
-
-Sound generated the original instrumental track and both effects. [Afterglow.wav](Afterglow.wav) is edited into a 16-second loop. [sweep.wav](sweep.wav) and [latch.wav](latch.wav) are trimmed and mixed for the sliding motion and the closing click.
-
-## Source files
-
-| File | Purpose |
-| --- | --- |
-| [page.html](page.html) | Page layout, styles, and accessible switch control |
-| [main.js](main.js) | Pointer and keyboard input, ball rotation, and lighting transitions |
-| [common.glsl](common.glsl) | Mirror grid, coordinate transforms, and three light directions. One unit equals the ball radius. Positive axes point right and down. |
-| [wall.glsl](wall.glsl) | Wall texture, recessed track, contact shadow, and cast shadow |
-| [ball.glsl](ball.glsl) | Tile orientation, environment reflections, and highlights |
-| [reflect.vert.glsl](reflect.vert.glsl) | Projection and distortion of reflected light |
-| [reflect.frag.glsl](reflect.frag.glsl) | Soft edges, glow, and surface masks |
-| [audio.js](audio.js) | Audio playback, filtering, and fades |
-| [build.mjs](build.mjs) | Bundling Three.js, shaders, and audio into a single HTML file |
-
-See the [Three.js license](THREE-LICENSE.txt) for third-party licensing details.
+The build copies only registered standalone pages and the homepage. To retire a project, remove its entry and explicitly remove its published folder from the deployment worktree.

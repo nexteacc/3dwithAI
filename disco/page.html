@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e2dcd0">
+<title>镜球开关 · 2027</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#e2dcd0;color:#514a41;font:500 14px system-ui;user-select:none;-webkit-user-select:none;transition:color .3s}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+button{position:fixed;cursor:pointer;-webkit-tap-highlight-color:transparent;color:inherit;border:0;background:transparent}
+#switch{top:50%;left:50%;transform:translate(-50%,-50%);border-radius:999px;padding:0;touch-action:none}
+:focus-visible{outline:3px solid #8771cf;outline-offset:5px}
+#switch:active{cursor:grabbing}
+#notice{position:fixed;top:48%;width:100%;text-align:center}
+#lang{top:max(12px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));height:44px;display:flex;align-items:center;font:600 13px system-ui;gap:4px}
+#lang span{padding:6px 10px;border-radius:18px;opacity:.72}
+:root:lang(en) #lang span:last-child,:root:lang(zh) #lang span:first-child{background:#ffffff69;box-shadow:0 1px 4px #27182819;opacity:1}
+header{position:fixed;top:23%;left:50%;transform:translate(-50%,-50%);text-align:center;width:100%;pointer-events:none}
+h1{margin:0 0 1.3vh;letter-spacing:.19em;font-size:min(5vw,2.7vh,26px);font-weight:550}
+:lang(en) h1{font:italic min(6.5vw,3.5vh,34px) Georgia,serif;letter-spacing:0}
+:lang(en) h1.long{font-size:min(4.8vw,3.1vh,30px)}
+.year{position:relative;width:fit-content;margin:auto;font:bold min(27vw,14vh) / .92 'Times New Roman',serif;letter-spacing:-.045em}
+.year span{display:block;padding:0 .05em .06em 0;color:transparent;background:linear-gradient(168deg,#867e73 2%,white 25%,#48433e 44%,#aaa398 54%,#fffdf5 68%,#736f66 88%);background-clip:text;-webkit-background-clip:text;-webkit-text-stroke:.007em #625c53;filter:drop-shadow(0 .027em .006em #847e75) drop-shadow(0 .048em .035em #21160544)}
+.year:before,.year:after{content:"✦";position:absolute;font:normal .26em Georgia;top:39%;left:-.86em;animation:glint 3s ease-in-out infinite}
+.year:after{left:auto;right:-.61em;top:31%;animation-delay:-1.5s}
+.night body{color:#fff8fc;text-shadow:0 1px 8px #16092d}
+.night .year span{background-image:linear-gradient(168deg,#d3abff,#fff 25%,#98cfff 44%,#fff 55%,#ffb5dc 74%,#fff);text-shadow:none;-webkit-text-stroke-color:#fff9;filter:drop-shadow(0 3px 2px #47296b)}
+.night #lang span{background-color:#170d3744}
+.lit h1{animation:appear .5s both}
+@keyframes glint{50%{transform:scale(.7);opacity:.6}}
+@keyframes appear{from{opacity:0;transform:translateY(6px)}}
+@media(max-height:480px){header{top:19%}#lang{right:4px;top:2px}h1{font-size:3.5vh}}
+@media(prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas aria-hidden="true"></canvas>
+<button id="lang"><span lang="zh">中</span><span lang="en">EN</span></button>
+<header><h1 id="message" aria-live="polite"></h1><div class="year"><span>2027</span></div></header>
+<button type="button" role="switch" id="switch" aria-checked="false"></button>
+<div id="notice" hidden></div>
+<script>/* bundle */</script>
+</body></html>

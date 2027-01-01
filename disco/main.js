@@ -1,3 +1,4 @@
+import {greetings} from './greetings.js';
 import {makeSound} from './audio.js';
 import * as T from 'three';
 import common from './common.glsl';
@@ -6,7 +7,8 @@ import sphere from './ball.glsl';
 import reflectVert from './reflect.vert.glsl';
 import reflectFrag from './reflect.frag.glsl';
 
-const canvas=document.querySelector('canvas'),button=document.querySelector('button');
+const canvas=document.querySelector('canvas'),button=document.querySelector('#switch');
+const greet=greetings();
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 const context=canvas.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'low-power'});
 if(!context){
@@ -68,7 +70,7 @@ function start(){
  function request(){if(!raf&&!document.hidden)raf=requestAnimationFrame(frame)}
  function resize(){
    const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);
-   rad=Math.min(h*.174,w*(.1285+.042*clamp((1.34-w/h)/.79)));
+   rad=Math.min(h*.139,w*(.1285+.042*clamp((1.34-w/h)/.79)));
    const dpr=Math.min(devicePixelRatio,2,Math.sqrt(3400000/(w*h)));
    renderer.setSize(Math.max(1,Math.round(w*dpr)),Math.max(1,Math.round(h*dpr)),false);
    renderer.getDrawingBufferSize(u.resolution.value);
@@ -95,6 +97,7 @@ function start(){
   u.phase.value=.028-1.72*pos+spin;
   u.roll.value=.042+.237*Math.sin(pos*4.87)-.105*Math.sin(spin*2.1)+.116*dark;
   u.tilt.value=-.292-.084*Math.sin(pos*4.7+spin*.8);
+  greet(on,pos,dark>.52);
   sound.sync(pos,dark);
   renderer.render(scene,camera);
   if(slide||dark!==target||(!motion.matches&&speed>0))request();

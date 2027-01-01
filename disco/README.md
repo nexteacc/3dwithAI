@@ -1,0 +1,63 @@
+# Disco Ball Switch
+
+Drag the mirror ball to the right to turn daylight into a disco. Colored reflections sweep across the wall as the music comes into focus. Reverse direction halfway and the track stays on beat while the lights catch up.
+
+**[Try the live demo](https://nexteacc.github.io/3dwithAI/disco/)**
+
+[![The switch in daylight on the left and under pink and blue disco lights on the right](preview.jpg)](https://nexteacc.github.io/3dwithAI/disco/)
+
+Use **中** or **EN** to switch languages without changing the current wish. Your browser remembers your preference. Each round contains ten different New Year wishes.
+
+## Controls
+
+- **Mouse or touch** — Click or tap to toggle. Drag the ball in either direction to control the transition.
+- **Keyboard** — Press Tab to focus the switch, then Space or Enter to toggle. Left Arrow or Home turns it off. Right Arrow or End turns it on.
+- **Reduced motion** — Enable reduced motion in your system settings to stop continuous rotation. You can still drag the ball.
+
+## Run offline
+
+Download [index.html](https://github.com/nexteacc/3dwithAI/raw/refs/heads/main/disco/index.html) and open it in a browser that supports WebGL 2. The file includes Three.js, the shaders, the music, and both sound effects. You can also serve it from the root of any static website.
+
+## Build from source
+
+With Node.js 22 installed, run these commands from the disco folder to rebuild `index.html`.
+
+```sh
+npm install
+npm run build
+```
+
+The `main` branch contains the source and the standalone build. GitHub Pages serves the copy of `index.html` on the `gh-pages` branch.
+
+## How it works
+
+### Motion and lighting
+
+The ball travels from 0 to 1 along the track. The target darkness follows `smoothstep(0.32, 0.88, position)`. An exponential filter with a time constant of about 117 ms lets the lighting trail the ball. Drag through the midpoint from opposite directions to see the difference.
+
+### Mirror tiles and reflections
+
+Each tile has its own surface normal. The vertex shader uses that normal to project a reflected ray onto the wall. Nearby rays determine how the patch of light stretches and tilts. The upper wall and curved ends of the recess receive separate projections, which the `innerWall` mask confines to the shaded surfaces. This approximates the reflections in real time without tracing the entire scene.
+
+### Sound
+
+The first interaction activates Web Audio. As you drag, the switch adjusts the volume and the cutoff frequency of a low-pass filter. Reversing direction keeps the same loop playing. Closing the switch fades out the music and releases the playback source. Hiding the page pauses audio.
+
+Sound generated the original instrumental track and both effects. [Afterglow.wav](Afterglow.wav) is edited into a 16-second loop. [sweep.wav](sweep.wav) and [latch.wav](latch.wav) are trimmed and mixed for the sliding motion and the closing click.
+
+## Source files
+
+| File | Purpose |
+| --- | --- |
+| [page.html](page.html) | Page layout, styles, and accessible switch control |
+| [greetings.js](greetings.js) | English and Chinese wishes, shuffle order and language preference |
+| [main.js](main.js) | Pointer and keyboard input, ball rotation, and lighting transitions |
+| [common.glsl](common.glsl) | Mirror grid, coordinate transforms, and three light directions. One unit equals the ball radius. Positive axes point right and down. |
+| [wall.glsl](wall.glsl) | Wall texture, recessed track, contact shadow, and cast shadow |
+| [ball.glsl](ball.glsl) | Tile orientation, environment reflections, and highlights |
+| [reflect.vert.glsl](reflect.vert.glsl) | Projection and distortion of reflected light |
+| [reflect.frag.glsl](reflect.frag.glsl) | Soft edges, glow, and surface masks |
+| [audio.js](audio.js) | Audio playback, filtering, and fades |
+| [build.mjs](build.mjs) | Bundling Three.js, shaders, and audio into a single HTML file |
+
+See the [Three.js license](THREE-LICENSE.txt) for third-party licensing details.
