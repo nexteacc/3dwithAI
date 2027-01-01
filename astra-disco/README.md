@@ -1,10 +1,10 @@
-# Disco Ball Switch
+# Astra Disco
 
 Drag the mirror ball to the right to turn daylight into a disco. Colored reflections sweep across the wall as the music comes into focus. Reverse direction halfway and the track stays on beat while the lights catch up.
 
-**[Try the live demo](https://nexteacc.github.io/3dwithAI/disco/)**
+**[Try the live demo](https://nexteacc.github.io/3dwithAI/astra-disco/)**
 
-[![The switch in daylight on the left and under pink and blue disco lights on the right](preview.jpg)](https://nexteacc.github.io/3dwithAI/disco/)
+[![The switch in daylight on the left and under pink and blue disco lights on the right](preview.jpg)](https://nexteacc.github.io/3dwithAI/astra-disco/)
 
 Use **中** or **EN** to switch languages without changing the current wish. Your browser remembers your preference. Each round contains ten different New Year wishes.
 
@@ -16,11 +16,11 @@ Use **中** or **EN** to switch languages without changing the current wish. You
 
 ## Run offline
 
-Download [index.html](https://github.com/nexteacc/3dwithAI/raw/refs/heads/main/disco/index.html) and open it in a browser that supports WebGL 2. The file includes Three.js, the shaders, the music, and both sound effects. You can also serve it from the root of any static website.
+Download [index.html](https://github.com/nexteacc/3dwithAI/raw/refs/heads/main/astra-disco/index.html) and open it in a browser that supports WebGL 2. The file includes Three.js, the shaders, the music, and both sound effects. You can also serve it from the root of any static website.
 
 ## Build from source
 
-With Node.js 22 installed, run these commands from the disco folder to rebuild `index.html`.
+With Node.js 22 installed, run these commands from the astra-disco folder to rebuild `index.html`.
 
 ```sh
 npm install

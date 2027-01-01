@@ -1,3 +1,4 @@
 [
-  {"slug":"disco","name":"Disco Ball Switch"}
+  {"slug":"astra-disco","name":"Astra Disco","aliases":["disco"]},
+  {"slug":"neon-disco","name":"Neon Disco","dist":true}
 ]

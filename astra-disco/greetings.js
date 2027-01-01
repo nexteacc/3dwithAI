@@ -23,7 +23,7 @@ export function greetings(){
   let current = -1, last = -1, bag = []
   function render(){
     root.lang = en ? 'en' : 'zh-CN'
-    document.title = en ? 'Disco Switch · 2027' : '镜球开关 · 2027'
+    document.title = 'Astra Disco · 2027'
     lang.setAttribute('aria-label', en ? '切换到中文' : 'Switch to English')
     document.querySelector('#switch').setAttribute('aria-label', en ? 'Disco lights and music' : '迪斯科灯光和音乐')
     document.querySelector('#notice').textContent = en ? 'Enable WebGL 2 and reload to play.' : '请开启浏览器的 WebGL 2 硬件加速后刷新页面。'

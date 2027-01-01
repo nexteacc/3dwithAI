@@ -1,5 +1,5 @@
 {
-  "name": "disco-mirror-switch",
+  "name": "astra-disco",
   "private": true,
   "scripts": {
     "build": "node build.mjs"
